@@ -23,6 +23,7 @@ const getOrdersByTodayAndTomorrow = async (req, res) => {
   }
 
   // Busca por intervalo
+  // createdAt = instante real → filtro local
   const orders = await Order.find({
     createdAt: {
       $gte: today,
@@ -35,21 +36,19 @@ const getOrdersByTodayAndTomorrow = async (req, res) => {
 
 // getSubscriptionOrdersByTodayAndTomorrow > '/admin/subscriptions/orders/:todayString'
 const getSubscriptionOrdersByTodayAndTomorrow = async (req, res) => {
-  // Vide comentários de getOrdersByTodayAndTomorrow
-  const [year, month, day] = req.params.todayString.split('-').map(Number);
-
-  const today = new Date(year, month - 1, day, 0, 0, 0, 0);
+  const today = new Date(`${req.params.todayString}T00:00:00.000Z`);
 
   const dateAfterTomorrow = new Date(today);
-  dateAfterTomorrow.setDate(dateAfterTomorrow.getDate() + 2);
+  dateAfterTomorrow.setUTCDate(dateAfterTomorrow.getUTCDate() + 2);
 
   if (isNaN(today.getTime()) || isNaN(dateAfterTomorrow.getTime())) {
     throw new BadRequestError(`${errorsMessages.badRequest} Data.`);
   }
 
   // Busca por intervalo
+  // day = data de agenda → filtro UTC
   const subscriptionOrders = await SubscriptionOrder.find({
-    createdAt: {
+    day: {
       $gte: today,
       $lt: dateAfterTomorrow,
     },
