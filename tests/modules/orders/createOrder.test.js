@@ -121,6 +121,9 @@ describe('Create Order Flow > POST "/orders"', () => {
       }),
     );
 
+    expect(res.body.status).toBeDefined();
+    expect(res.body.status).toBe('pendente');
+
     // Persistência
     const user = await UserModel.findOne({
       email: orderPayload.customerSnapshot.email,
@@ -145,6 +148,8 @@ describe('Create Order Flow > POST "/orders"', () => {
     expect(order.orderNumber).toHaveLength(12);
     expect(order.orderNumber).toMatch(/^\d{12}$/);
     expect(order.amount).toBe(35);
+
+    expect(order.status).toBe('pendente');
   });
 
   // 2
@@ -196,6 +201,9 @@ describe('Create Order Flow > POST "/orders"', () => {
       }),
     );
 
+    expect(res.body.status).toBeDefined();
+    expect(res.body.status).toBe('pendente');
+
     // Persistência
     const user = await UserModel.findOne({
       email: orderPayload.customerSnapshot.email,
@@ -219,6 +227,8 @@ describe('Create Order Flow > POST "/orders"', () => {
     expect(order.orderNumber).toHaveLength(12);
     expect(order.orderNumber).toMatch(/^\d{12}$/);
     expect(order.amount).toBe(35);
+
+    expect(order.status).toBe('pendente');
   });
 
   // 3
@@ -276,6 +286,9 @@ describe('Create Order Flow > POST "/orders"', () => {
       }),
     );
 
+    expect(res.body.status).toBeDefined();
+    expect(res.body.status).toBe('pendente');
+
     // Persistência
     const user = await UserModel.findOne({
       email: orderPayload.customerSnapshot.email,
@@ -301,6 +314,8 @@ describe('Create Order Flow > POST "/orders"', () => {
     expect(order.amount).toBe(35);
 
     expect(order.addressSnapshot.complement).toBe('');
+
+    expect(order.status).toBe('pendente');
   });
 
   // 4
@@ -354,6 +369,9 @@ describe('Create Order Flow > POST "/orders"', () => {
       }),
     );
 
+    expect(res.body.status).toBeDefined();
+    expect(res.body.status).toBe('pendente');
+
     // Persistência
     const user = await UserModel.findOne({
       email: orderPayload.customerSnapshot.email,
@@ -379,6 +397,8 @@ describe('Create Order Flow > POST "/orders"', () => {
     expect(order.amount).toBe(35);
 
     expect(order.obs).toBe('');
+
+    expect(res.body.status).toBe('pendente');
   });
 
   // --------------------
@@ -521,9 +541,9 @@ describe('Create Order Flow > POST "/orders"', () => {
     expect(res.statusCode).toBe(201);
   });
 
-  // --------------------------------
-  // celebrateForCreateOrder (valid)
-  // --------------------------------
+  // -------------------------------------
+  // celebrateForCreateOrder (valid/enum)
+  // -------------------------------------
 
   // 14
   it('Rejeita meal inválido', async () => {
@@ -589,11 +609,25 @@ describe('Create Order Flow > POST "/orders"', () => {
     });
   });
 
+  // 18
+  it('Rejeita status inválido', async () => {
+    const payload = { ...orderPayload, status: 'preparando' };
+
+    const error = await request.post('/orders').send(payload);
+
+    expect(error.type).toMatch(/json/);
+    expect(error.statusCode).toBe(400);
+
+    expect(error.body).toMatchObject({
+      message: expect.stringMatching('Validation failed'),
+    });
+  });
+
   // ----------------------------------
   // celebrateForCreateOrder (pattern)
   // ----------------------------------
 
-  // 18
+  // 19
   it('Rejeita customerSnapshot.userName com formato inválido, contendo HTML básico (< e >)', async () => {
     const payload = {
       ...orderPayload,
@@ -613,7 +647,7 @@ describe('Create Order Flow > POST "/orders"', () => {
     });
   });
 
-  // 19
+  // 20
   it('Rejeita tel com formato inválido, regex para (XX) XXXXX-XXXX', async () => {
     const payload = {
       ...orderPayload,
@@ -633,7 +667,7 @@ describe('Create Order Flow > POST "/orders"', () => {
     });
   });
 
-  // 20
+  // 21
   it('Rejeita addressSnapshot.address com formato inválido, contendo HTML básico (< e >)', async () => {
     const payload = {
       ...orderPayload,
@@ -653,7 +687,7 @@ describe('Create Order Flow > POST "/orders"', () => {
     });
   });
 
-  // 21
+  // 22
   it('Rejeita addressSnapshot.number com formato inválido, são aceitos: letras, números e espaços em branco', async () => {
     const payload = {
       ...orderPayload,
@@ -673,7 +707,7 @@ describe('Create Order Flow > POST "/orders"', () => {
     });
   });
 
-  // 22
+  // 23
   it('Rejeita addressSnapshot.complement com formato inválido, são aceitos: letras, números, espaços em branco, pontos finais e traços', async () => {
     const payload = {
       ...orderPayload,
@@ -693,7 +727,7 @@ describe('Create Order Flow > POST "/orders"', () => {
     });
   });
 
-  // 23
+  // 24
   it('Rejeita addressSnapshot.district com formato inválido, são aceitos: letras, acentos, números e espaços em branco', async () => {
     const payload = {
       ...orderPayload,
@@ -713,7 +747,7 @@ describe('Create Order Flow > POST "/orders"', () => {
     });
   });
 
-  // 24
+  // 25
   it('Rejeita addressSnapshot.cep com formato inválido, regex para XXXXX-XXX', async () => {
     const payload = {
       ...orderPayload,
@@ -733,7 +767,7 @@ describe('Create Order Flow > POST "/orders"', () => {
     });
   });
 
-  // 25
+  // 26
   it('Rejeita obs com formato inválido, contendo HTML básico (< e >)', async () => {
     const payload = {
       ...orderPayload,
@@ -754,7 +788,7 @@ describe('Create Order Flow > POST "/orders"', () => {
   // celebrateForCreateOrder (email)
   // --------------------------------
 
-  // 26
+  // 27
   it('Rejeita email inválido', async () => {
     const payload = {
       ...orderPayload,

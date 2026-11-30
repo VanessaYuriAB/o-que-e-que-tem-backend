@@ -143,6 +143,9 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
       expect.objectContaining(subscriptionOrderPayload),
     );
 
+    expect(res.body.orderNumber).toBeDefined();
+    expect(res.body.status).toBe('pendente');
+
     expect(res.body.createdAt).toBeDefined();
     expect(res.body.updatedAt).toBeDefined();
 
@@ -169,6 +172,8 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     expect(subscriptionOrder.orderNumber).toEqual(expect.any(String));
     expect(subscriptionOrder.orderNumber).toHaveLength(13);
     expect(subscriptionOrder.orderNumber).toMatch(/^S\d{12}$/);
+
+    expect(subscriptionOrder.status).toBe('pendente');
   });
 
   // 2
@@ -203,6 +208,9 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
       }),
     );
 
+    expect(res.body.orderNumber).toBeDefined();
+    expect(res.body.status).toBe('pendente');
+
     expect(res.body.createdAt).toBeDefined();
     expect(res.body.updatedAt).toBeDefined();
 
@@ -231,6 +239,8 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     expect(subscriptionOrder.orderNumber).toMatch(/^S\d{12}$/);
 
     expect(subscriptionOrder.addressSnapshot.complement).toBe('');
+
+    expect(subscriptionOrder.status).toBe('pendente');
   });
 
   // 3
@@ -252,6 +262,9 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     expect(res.body).toMatchObject(
       expect.objectContaining({ ...subscriptionOrderPayload, obs: '' }),
     );
+
+    expect(res.body.orderNumber).toBeDefined();
+    expect(res.body.status).toBe('pendente');
 
     expect(res.body.createdAt).toBeDefined();
     expect(res.body.updatedAt).toBeDefined();
@@ -279,6 +292,8 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     expect(subscriptionOrder.orderNumber).toEqual(expect.any(String));
     expect(subscriptionOrder.orderNumber).toHaveLength(13);
     expect(subscriptionOrder.orderNumber).toMatch(/^S\d{12}$/);
+
+    expect(subscriptionOrder.status).toBe('pendente');
 
     expect(subscriptionOrder.obs).toBe('');
   });
@@ -542,9 +557,9 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     expect(res.statusCode).toBe(201);
   });
 
-  // --------------------------------------------
-  // celebrateForCreateSubscriptionOrder (valid)
-  // --------------------------------------------
+  // -------------------------------------------------
+  // celebrateForCreateSubscriptionOrder (valid/enum)
+  // -------------------------------------------------
 
   // 18
   it('Rejeita meal inválido', async () => {
@@ -605,11 +620,28 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     });
   });
 
+  // 21
+  it('Rejeita status inválido', async () => {
+    const payload = { ...subscriptionOrderPayload, status: 'preparando' };
+
+    const error = await request
+      .post('/subscriptions/orders')
+      .set('Cookie', cookies)
+      .send(payload);
+
+    expect(error.type).toMatch(/json/);
+    expect(error.statusCode).toBe(400);
+
+    expect(error.body).toMatchObject({
+      message: expect.stringMatching('Validation failed'),
+    });
+  });
+
   // -------------------------------------------
   // celebrateForCreateSubscriptionOrder (time)
   // -------------------------------------------
 
-  // 21
+  // 22
   it('Rejeita time após 19:45', async () => {
     const payload = { ...subscriptionOrderPayload, time: '19:46' };
 
@@ -626,7 +658,7 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     });
   });
 
-  // 22
+  // 23
   it('Rejeita time antes das 10:45', async () => {
     const payload = { ...subscriptionOrderPayload, time: '10:44' };
 
@@ -647,7 +679,7 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
   // celebrateForCreateSubscriptionOrder (pattern)
   // ----------------------------------------------
 
-  // 23
+  // 24
   it('Rejeita time em formato inválido pela regex', async () => {
     const payload = { ...subscriptionOrderPayload, time: '12h45' };
 
@@ -664,7 +696,7 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     });
   });
 
-  // 24
+  // 25
   it('Rejeita customerSnapshot.userName com formato inválido, contendo HTML básico (< e >)', async () => {
     const payload = {
       ...subscriptionOrderPayload,
@@ -687,7 +719,7 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     });
   });
 
-  // 25
+  // 26
   it('Rejeita customerSnapshot.tel com formato inválido, regex para (XX) XXXXX-XXXX', async () => {
     const payload = {
       ...subscriptionOrderPayload,
@@ -710,7 +742,7 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     });
   });
 
-  // 26
+  // 27
   it('Rejeita addressSnapshot.address com formato inválido, contendo HTML básico (< e >)', async () => {
     const payload = {
       ...subscriptionOrderPayload,
@@ -733,7 +765,7 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     });
   });
 
-  // 27
+  // 28
   it('Rejeita addressSnapshot.number com formato inválido, são aceitos: letras, números e espaços em branco', async () => {
     const payload = {
       ...subscriptionOrderPayload,
@@ -756,7 +788,7 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     });
   });
 
-  // 28
+  // 29
   it('Rejeita addressSnapshot.complement com formato inválido, são aceitos: letras, números, espaços em branco, pontos finais e traços', async () => {
     const payload = {
       ...subscriptionOrderPayload,
@@ -779,7 +811,7 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     });
   });
 
-  // 29
+  // 30
   it('Rejeita addressSnapshot.district com formato inválido, são aceitos: letras, acentos, números e espaços em branco', async () => {
     const payload = {
       ...subscriptionOrderPayload,
@@ -802,7 +834,7 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     });
   });
 
-  // 30
+  // 31
   it('Rejeita addressSnapshot.cep com formato inválido, regex para XXXXX-XXX', async () => {
     const payload = {
       ...subscriptionOrderPayload,
@@ -825,7 +857,7 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
     });
   });
 
-  // 31
+  // 32
   it('Rejeita obs com formato inválido, contendo HTML básico (< e >)', async () => {
     const payload = {
       ...subscriptionOrderPayload,
@@ -849,7 +881,7 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
   // celebrateForCreateSubscriptionOrder (email)
   // --------------------------------------------
 
-  // 32
+  // 33
   it('Rejeita email inválido', async () => {
     const payload = {
       ...subscriptionOrderPayload,
@@ -876,7 +908,7 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
   // celebrateForCreateSubscriptionOrder (itemsSnapshot)
   // ----------------------------------------------------
 
-  // 33
+  // 34
   it('Rejeita itemsSnapshot vazio', async () => {
     const payload = {
       ...subscriptionOrderPayload,
@@ -900,7 +932,7 @@ describe('Create Subscription Order Flow > POST "/subscriptions/orders"', () => 
   // celebrateForCreateSubscriptionOrder (day)
   // ------------------------------------------
 
-  // 34
+  // 35
   it('Rejeita day inválido', async () => {
     const payload = {
       ...subscriptionOrderPayload,
