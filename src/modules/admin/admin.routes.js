@@ -6,8 +6,15 @@ import roleMiddleware from '../../shared/middlewares/roleMiddleware.js';
 import {
   celebrateForDeleteProduct,
   celebrateForRegisterNewProduct,
+  celebrateForTodayAndTomorrowOrders,
+  celebrateForTodayAndTomorrowSubscriptionOrders,
 } from './admin.validation.js';
-import { deleteProduct, registerNewProduct } from './admin.controller.js';
+import {
+  deleteProduct,
+  getOrdersByTodayAndTomorrow,
+  getSubscriptionOrdersByTodayAndTomorrow,
+  registerNewProduct,
+} from './admin.controller.js';
 import validateContentType from '../../shared/middlewares/validateContentType.js';
 
 // Cria um roteador para a rota principal de admin
@@ -34,6 +41,30 @@ if (env.NODE_ENV !== 'production') {
   );
 }
 
+// getOrdersByTodayAndTomorrow > '/admin/orders/:todayString'
+router.get(
+  '/orders/:todayString',
+  celebrateForAccessToken,
+  accessMiddleware,
+  roleMiddleware('admin'),
+  celebrateForTodayAndTomorrowOrders,
+  getOrdersByTodayAndTomorrow,
+);
+
+// getSubscriptionOrdersByTodayAndTomorrow > '/admin/subscriptions/orders/:todayString'
+router.get(
+  '/subscriptions/orders/:todayString',
+  celebrateForAccessToken,
+  accessMiddleware,
+  roleMiddleware('admin'),
+  celebrateForTodayAndTomorrowSubscriptionOrders,
+  getSubscriptionOrdersByTodayAndTomorrow,
+);
+
+// confirmOrderStatus > '/admin/status/all-orders/:orderId' > Query: ?n=numero-do-pedido
+
+// replyUserMessage > '/admin/messages'
+
 // registerNewProduct > '/admin/menu'
 router.post(
   '/menu',
@@ -54,7 +85,5 @@ router.delete(
   celebrateForDeleteProduct,
   deleteProduct,
 );
-
-// replyUserMessage > '/admin/messages'
 
 export default router;

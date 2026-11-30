@@ -1,6 +1,28 @@
 import { celebrate, Joi } from 'celebrate';
 import { PRODUCTS_CATEGORIES } from '../../shared/utils/constants.js';
 
+// getOrdersByTodayAndTomorrow > '/admin/orders/:todayString'
+const celebrateForTodayAndTomorrowOrders = celebrate({
+  params: Joi.object({
+    todayString: Joi.string()
+      .pattern(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/)
+      .required(),
+  }),
+});
+
+// getSubscriptionOrdersByTodayAndTomorrow > '/admin/subscriptions/orders/:todayString'
+const celebrateForTodayAndTomorrowSubscriptionOrders = celebrate({
+  params: Joi.object({
+    todayString: Joi.string()
+      .pattern(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/)
+      .required(),
+  }),
+});
+
+// confirmOrderStatus > '/admin/status/all-orders/:orderId' > Query: ?n=numero-do-pedido
+
+// replyUserMessage > '/admin/messages'
+
 // registerNewProduct > '/admin/menu'
 const celebrateForRegisterNewProduct = celebrate({
   body: Joi.object()
@@ -23,6 +45,9 @@ const celebrateForDeleteProduct = celebrate({
   }),
 });
 
-// replyUserMessage > '/admin/messages'
-
-export { celebrateForRegisterNewProduct, celebrateForDeleteProduct };
+export {
+  celebrateForRegisterNewProduct,
+  celebrateForDeleteProduct,
+  celebrateForTodayAndTomorrowOrders,
+  celebrateForTodayAndTomorrowSubscriptionOrders,
+};
