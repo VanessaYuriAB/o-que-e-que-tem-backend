@@ -4,12 +4,14 @@ import env from '../../config/env.js';
 import { accessMiddleware } from '../auth/auth.middleware.js';
 import roleMiddleware from '../../shared/middlewares/roleMiddleware.js';
 import {
+  celebrateForConfirmOrderStatus,
   celebrateForDeleteProduct,
   celebrateForRegisterNewProduct,
   celebrateForTodayAndTomorrowOrders,
   celebrateForTodayAndTomorrowSubscriptionOrders,
 } from './admin.validation.js';
 import {
+  confirmOrderStatus,
   deleteProduct,
   getOrdersByTodayAndTomorrow,
   getSubscriptionOrdersByTodayAndTomorrow,
@@ -62,6 +64,14 @@ router.get(
 );
 
 // confirmOrderStatus > '/admin/status/all-orders/:orderId' > Query: ?n=numero-do-pedido
+router.patch(
+  '/status/all-orders/:orderId',
+  celebrateForAccessToken,
+  accessMiddleware,
+  roleMiddleware('admin'),
+  celebrateForConfirmOrderStatus,
+  confirmOrderStatus,
+);
 
 // replyUserMessage > '/admin/messages'
 

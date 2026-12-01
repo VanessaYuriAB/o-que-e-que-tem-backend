@@ -20,6 +20,17 @@ const celebrateForTodayAndTomorrowSubscriptionOrders = celebrate({
 });
 
 // confirmOrderStatus > '/admin/status/all-orders/:orderId' > Query: ?n=numero-do-pedido
+const celebrateForConfirmOrderStatus = celebrate({
+  params: Joi.object({
+    orderId: Joi.string().hex().length(24).required(),
+  }),
+
+  query: Joi.object({
+    n: Joi.string()
+      .pattern(/^S?\d{12}$/)
+      .required(),
+  }).unknown(false),
+});
 
 // replyUserMessage > '/admin/messages'
 
@@ -50,4 +61,5 @@ export {
   celebrateForDeleteProduct,
   celebrateForTodayAndTomorrowOrders,
   celebrateForTodayAndTomorrowSubscriptionOrders,
+  celebrateForConfirmOrderStatus,
 };

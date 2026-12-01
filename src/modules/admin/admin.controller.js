@@ -31,7 +31,7 @@ const getOrdersByTodayAndTomorrow = async (req, res) => {
     },
   });
 
-  res.send(orders);
+  return res.send(orders);
 };
 
 // getSubscriptionOrdersByTodayAndTomorrow > '/admin/subscriptions/orders/:todayString'
@@ -54,10 +54,44 @@ const getSubscriptionOrdersByTodayAndTomorrow = async (req, res) => {
     },
   });
 
-  res.send(subscriptionOrders);
+  return res.send(subscriptionOrders);
 };
 
 // confirmOrderStatus > '/admin/status/all-orders/:orderId' > Query: ?n=numero-do-pedido
+const confirmOrderStatus = async (req, res) => {
+  const id = req.params.orderId;
+  const number = req.query.n;
+
+  // Pedidos de assinatura
+  if (number.startsWith('S')) {
+    const subscriptionOrder = await SubscriptionOrder.findById(id).orFail(
+      () => {
+        throw new NotFoundError(
+          `${errorsMessages.notFound} Erro ao confirmar entrega de pedido de assinatura: não existe pedido com id ${id} e número ${number} (Recurso não encontrado).`,
+        );
+      },
+    );
+
+    Object.assign(subscriptionOrder, { status: 'entregue' });
+
+    await subscriptionOrder.save();
+
+    return res.sendStatus(204); // No Content
+  }
+
+  // Pedidos avulsos
+  const order = await Order.findById(id).orFail(() => {
+    throw new NotFoundError(
+      `${errorsMessages.notFound} Erro ao confirmar entrega de pedido avulso: não existe pedido com id ${id} e número ${number} (Recurso não encontrado).`,
+    );
+  });
+
+  Object.assign(order, { status: 'entregue' });
+
+  await order.save();
+
+  return res.sendStatus(204); // No Content
+};
 
 // replyUserMessage > '/admin/messages'
 
@@ -84,7 +118,7 @@ const deleteProduct = async (req, res) => {
     );
   }
 
-  return res.status(204).end();
+  return res.status(204).end(); // No Content
 };
 
 export {
@@ -92,4 +126,5 @@ export {
   deleteProduct,
   getOrdersByTodayAndTomorrow,
   getSubscriptionOrdersByTodayAndTomorrow,
+  confirmOrderStatus,
 };
