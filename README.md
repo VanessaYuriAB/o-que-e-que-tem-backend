@@ -388,11 +388,13 @@ carregando automaticamente o arquivo `.env` correspondente.
 
 - ### Admin
 
-| Método | Rota                   | Descrição                               |
-| ------ | ---------------------- | --------------------------------------- |
-| GET    | /admin/health          | Validação de autorização administrativa |
-| POST   | /admin/menu            | Cadastro de produto no cardápio         |
-| DELETE | /admin/menu/:productId | Remoção de produto do cardápio          |
+| Método | Rota                                     | Descrição                               |
+| ------ | ---------------------------------------- | --------------------------------------- |
+| GET    | /admin/health                            | Validação de autorização administrativa |
+| POST   | /admin/menu                              | Cadastro de produto no cardápio         |
+| DELETE | /admin/menu/:productId                   | Remoção de produto do cardápio          |
+| GET    | /admin/orders/:todayString               | Busca de pedidos avulsos por data       |
+| GET    | /admin/subscriptions/orders/:todayString | Busca de pedidos de assinatura por data |
 
 - ### Subscriptions
 
@@ -556,6 +558,9 @@ fluxos:
 
   - cadastro de novo produto (`POST /admin/menu`)
   - remoção de produto (`DELETE /admin/menu/:productId`)
+  - busca de pedidos avulsos (`GET /admin/orders/:todayString`)
+  - busca de pedidos de assinatura
+    (`GET /admin/subscriptions/orders/:todayString`)
 
 Além da infraestrutura, dos modelos e dos testes de integração de fluxos, a
 suíte contempla testes unitários:
@@ -1160,6 +1165,41 @@ integração que validam:
 - bloqueio de usuários sem papel administrativo (`403 Forbidden`)
 - validação do parâmetro `productId`
 - retorno de `404 Not Found` para produto inexistente
+- integração entre Celebrate/Joi, `accessMiddleware`, `roleMiddleware`,
+  controller e MongoDB
+
+O fluxo de busca de pedidos avulsos (`GET /admin/orders/:todayString`) possui
+testes de integração que validam:
+
+- recuperação de pedidos criados na data informada
+- recuperação de pedidos criados na data seguinte
+- retorno de coleção (`array`) contendo os documentos encontrados
+- validação de presença do cookie `accessToken`
+- validação de formato inválido do JWT
+- validação de `accessToken` expirado
+- validação de `accessToken` assinado com chave inválida
+- bloqueio de usuários sem papel administrativo (`403 Forbidden`)
+- validação do parâmetro `todayString`
+- rejeição de datas com formato inválido
+- rejeição de datas com mês inválido
+- integração entre Celebrate/Joi, `accessMiddleware`, `roleMiddleware`,
+  controller e MongoDB
+
+O fluxo de busca de pedidos de assinatura
+(`GET /admin/subscriptions/orders/:todayString`) possui testes de integração que
+validam:
+
+- recuperação de pedidos de assinatura agendados para a data informada
+- recuperação de pedidos de assinatura agendados para a data seguinte
+- retorno de coleção (`array`) contendo os documentos encontrados
+- validação de presença do cookie `accessToken`
+- validação de formato inválido do JWT
+- validação de `accessToken` expirado
+- validação de `accessToken` assinado com chave inválida
+- bloqueio de usuários sem papel administrativo (`403 Forbidden`)
+- validação do parâmetro `todayString`
+- rejeição de datas com formato inválido
+- rejeição de datas com mês inválido
 - integração entre Celebrate/Joi, `accessMiddleware`, `roleMiddleware`,
   controller e MongoDB
 
@@ -3250,6 +3290,131 @@ nenhum produto cadastrado, a API retorna `404 Not Found` através da exceção
 `NotFoundError`, mantendo consistência com os demais fluxos da aplicação que
 consultam recursos inexistentes.
 
+#### Busca de pedidos avulsos
+
+A aplicação disponibiliza um endpoint administrativo para recuperação dos
+pedidos avulsos cadastrados para a data atual e para a data seguinte.
+
+```text
+GET /admin/orders/:todayString
+```
+
+O acesso é restrito a usuários autenticados com perfil administrativo (`admin`).
+
+Fluxo simplificado:
+
+```text
+GET /admin/orders/:todayString
+↓
+Celebrate valida:
+  - presença e formato do accessToken
+  - formato da data recebida em todayString
+↓
+accessMiddleware executa
+↓
+jwt.verify() executa
+↓
+req.user recebe o payload autenticado
+↓
+roleMiddleware valida role = admin
+↓
+Controller converte a data recebida para intervalo local
+↓
+MongoDB busca pedidos através de createdAt:
+  - data informada
+  - dia seguinte
+↓
+Resposta HTTP 200 OK
+```
+
+A consulta utiliza o campo `createdAt`, que representa o instante real de
+criação do pedido.
+
+Por esse motivo, o intervalo de busca é construído utilizando o timezone local
+da aplicação, garantindo que os pedidos sejam agrupados corretamente por dia de
+criação.
+
+Exemplo:
+
+```text
+GET /admin/orders/2026-11-30
+```
+
+Retorna os pedidos criados em:
+
+```text
+30/11/2026
+01/12/2026
+```
+
+A funcionalidade é utilizada para auxiliar a operação administrativa no
+acompanhamento e preparação dos pedidos avulsos em aberto.
+
+#### Busca de pedidos de assinatura
+
+A aplicação disponibiliza um endpoint administrativo para recuperação dos
+pedidos de assinatura agendados para a data atual e para a data seguinte.
+
+```text
+GET /admin/subscriptions/orders/:todayString
+```
+
+O acesso é restrito a usuários autenticados com perfil administrativo (`admin`).
+
+Fluxo simplificado:
+
+```text
+GET /admin/subscriptions/orders/:todayString
+↓
+Celebrate valida:
+  - presença e formato do accessToken
+  - formato da data recebida em todayString
+↓
+accessMiddleware executa
+↓
+jwt.verify() executa
+↓
+req.user recebe o payload autenticado
+↓
+roleMiddleware valida role = admin
+↓
+Controller converte a data recebida para intervalo UTC
+↓
+MongoDB busca pedidos através do campo day:
+  - data informada
+  - dia seguinte
+↓
+Resposta HTTP 200 OK
+```
+
+A consulta utiliza o campo `day`, responsável por representar a data agendada do
+pedido de assinatura.
+
+Diferentemente dos pedidos avulsos, a busca não é realizada através de
+`createdAt`, mas sim pela data efetiva de preparo ou entrega prevista para o
+pedido.
+
+Para evitar inconsistências relacionadas ao fuso horário, o intervalo é
+construído utilizando datas normalizadas em UTC, preservando exatamente os dias
+agendados no documento.
+
+Exemplo:
+
+```text
+GET /admin/subscriptions/orders/2026-11-30
+```
+
+Retorna os pedidos de assinatura agendados para:
+
+```text
+30/11/2026
+01/12/2026
+```
+
+A funcionalidade permite que administradores visualizem antecipadamente os
+pedidos programados para organização da produção e logística dos dias
+subsequentes.
+
 [Voltar ao topo 🔝](#top)
 
 ---
@@ -3388,6 +3553,8 @@ consultam recursos inexistentes.
 │     ├── modules/
 │     │     ├── admin/
 │     │     │     ├── deleteProduct.test.js
+│     │     │     ├── getOrdersByTodayAndTomorrow.test.js
+│     │     │     ├── getSubscriptionOrdersByTodayAndTomorrow.test.js
 │     │     │     └── registerNewProduct.test.js
 │     │     ├── auth/
 │     │     │     ├── access.middleware.test.js
@@ -3682,6 +3849,9 @@ Deploy
 
 - [x] Adicionar produto no cardápio
 - [x] Remover produto do cardápio
+- [x] Busca de pedidos avulsos (data atual e seguinte)
+- [x] Busca de pedidos de assinatura (data atual e seguinte)
+- [ ] Confirmação de entrega de pedidos
 - [ ] Responder mensagens + API Externa para envio de e-mail/WhatsApp
 
 #### Testes de Integração (Supertest)
