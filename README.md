@@ -1176,6 +1176,7 @@ testes de integração que validam:
 
 - recuperação de pedidos criados na data informada
 - recuperação de pedidos criados na data seguinte
+- ordenação dos pedidos por `createdAt` em ordem crescente
 - retorno de coleção (`array`) contendo os documentos encontrados
 - validação de presença do cookie `accessToken`
 - validação de formato inválido do JWT
@@ -1194,6 +1195,7 @@ validam:
 
 - recuperação de pedidos de assinatura agendados para a data informada
 - recuperação de pedidos de assinatura agendados para a data seguinte
+- ordenação dos pedidos por `day` e `time` em ordem crescente
 - retorno de coleção (`array`) contendo os documentos encontrados
 - validação de presença do cookie `accessToken`
 - validação de formato inválido do JWT
@@ -3369,6 +3371,9 @@ Retorna os pedidos criados em:
 01/12/2026
 ```
 
+Os pedidos retornados são ordenados cronologicamente pela data de criação
+(`createdAt`), do mais antigo para o mais recente.
+
 A funcionalidade é utilizada para auxiliar a operação administrativa no
 acompanhamento e preparação dos pedidos avulsos em aberto.
 
@@ -3432,6 +3437,9 @@ Retorna os pedidos de assinatura agendados para:
 30/11/2026
 01/12/2026
 ```
+
+Os pedidos retornados são ordenados primeiramente pela data agendada (`day`) e,
+para pedidos da mesma data, pelo horário (`time`), em ordem crescente.
 
 A funcionalidade permite que administradores visualizem antecipadamente os
 pedidos programados para organização da produção e logística dos dias
