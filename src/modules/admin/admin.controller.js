@@ -29,7 +29,7 @@ const getOrdersByTodayAndTomorrow = async (req, res) => {
       $gte: today,
       $lt: dateAfterTomorrow,
     },
-  });
+  }).sort({ createdAt: 1 });
 
   return res.send(orders);
 };
@@ -52,6 +52,9 @@ const getSubscriptionOrdersByTodayAndTomorrow = async (req, res) => {
       $gte: today,
       $lt: dateAfterTomorrow,
     },
+  }).sort({
+    day: 1,
+    time: 1,
   });
 
   return res.send(subscriptionOrders);
