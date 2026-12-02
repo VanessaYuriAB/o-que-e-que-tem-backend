@@ -154,7 +154,7 @@ describe('Get Order By Number Flow > GET "/orders/:orderNumber" > Query: ?email=
 
   // 6
   it('Bloqueia orderNumber com caracteres não numéricos', async () => {
-    const invalidOrderNumber = `S${orderSeed.orderNumber.slice(1)}`;
+    const invalidOrderNumber = `S${orderSeed.orderNumber}`;
 
     const error = await request.get(
       `/orders/${invalidOrderNumber}?email=${orderSeed.customerSnapshot.email}`,

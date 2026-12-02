@@ -129,7 +129,7 @@ describe('Delete Product Flow > DELETE "/admin/menu/:productId"', () => {
   // accessMiddleware
   // -----------------
 
-  // 4'
+  // 4
   it('accessToken expirado', async () => {
     const expiredToken = jwt.sign(
       { _id: '123', role: 'admin' },

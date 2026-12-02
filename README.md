@@ -562,6 +562,8 @@ fluxos:
   - busca de pedidos avulsos (`GET /admin/orders/:todayString`)
   - busca de pedidos de assinatura
     (`GET /admin/subscriptions/orders/:todayString`)
+  - confirmação de entrega de pedidos avulsos e de assinatura
+    (`PATCH /admin/status/all-orders/:orderId`)
 
 Além da infraestrutura, dos modelos e dos testes de integração de fluxos, a
 suíte contempla testes unitários:
@@ -1201,6 +1203,25 @@ validam:
 - validação do parâmetro `todayString`
 - rejeição de datas com formato inválido
 - rejeição de datas com mês inválido
+- integração entre Celebrate/Joi, `accessMiddleware`, `roleMiddleware`,
+  controller e MongoDB
+
+O fluxo de confirmação de entrega de pedidos
+(`PATCH /admin/status/all-orders/:orderId`) possui testes de integração que
+validam:
+
+- confirmação de entrega de pedidos avulsos
+- confirmação de entrega de pedidos de assinatura
+- persistência do status `entregue`
+- validação de presença do cookie `accessToken`
+- validação de formato inválido do JWT
+- validação de `accessToken` expirado
+- validação de `accessToken` assinado com chave inválida
+- bloqueio de usuários sem papel administrativo (`403 Forbidden`)
+- validação do parâmetro `orderId`
+- validação do parâmetro de consulta `n`
+- bloqueio de parâmetros de consulta não permitidos
+- retorno de `404 Not Found` para pedido inexistente
 - integração entre Celebrate/Joi, `accessMiddleware`, `roleMiddleware`,
   controller e MongoDB
 
@@ -3633,6 +3654,7 @@ Caso o pedido informado não exista, a API retorna:
 │     │     └── user.model.test.js
 │     ├── modules/
 │     │     ├── admin/
+│     │     │     ├── confirmOrderStatus.test.js
 │     │     │     ├── deleteProduct.test.js
 │     │     │     ├── getOrdersByTodayAndTomorrow.test.js
 │     │     │     ├── getSubscriptionOrdersByTodayAndTomorrow.test.js
