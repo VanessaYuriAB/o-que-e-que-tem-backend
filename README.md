@@ -395,6 +395,7 @@ carregando automaticamente o arquivo `.env` correspondente.
 | DELETE | /admin/menu/:productId                   | Remoção de produto do cardápio          |
 | GET    | /admin/orders/:todayString               | Busca de pedidos avulsos por data       |
 | GET    | /admin/subscriptions/orders/:todayString | Busca de pedidos de assinatura por data |
+| PATCH  | /admin/status/all-orders/:orderId        | Confirma a entrega de pedidos           |
 
 - ### Subscriptions
 
@@ -3415,6 +3416,86 @@ A funcionalidade permite que administradores visualizem antecipadamente os
 pedidos programados para organização da produção e logística dos dias
 subsequentes.
 
+#### Confirmação de entrega de pedidos
+
+A aplicação disponibiliza um endpoint administrativo para confirmação da entrega
+de pedidos avulsos e pedidos de assinatura.
+
+```text
+PATCH /admin/status/all-orders/:orderId?n=numero-do-pedido
+```
+
+O acesso é restrito a usuários autenticados com perfil administrativo (`admin`).
+
+Fluxo simplificado:
+
+```text
+PATCH /admin/status/all-orders/:orderId
+↓
+Celebrate valida:
+  - presença e formato do accessToken
+  - formato do parâmetro orderId
+  - formato do parâmetro n
+↓
+accessMiddleware executa
+↓
+jwt.verify() executa
+↓
+req.user recebe o payload autenticado
+↓
+roleMiddleware valida role = admin
+↓
+Controller identifica o tipo do pedido
+↓
+MongoDB localiza o pedido
+↓
+status recebe "entregue"
+↓
+Documento é persistido
+↓
+HTTP 204 No Content
+```
+
+O parâmetro de consulta `n` representa o número do pedido.
+
+Formatos aceitos:
+
+```text
+123456789012
+```
+
+Pedido avulso.
+
+```text
+S123456789012
+```
+
+Pedido de assinatura.
+
+Quando o número do pedido inicia com `S`, a aplicação consulta a coleção de
+pedidos de assinatura (`SubscriptionOrder`).
+
+Nos demais casos, a consulta é realizada na coleção de pedidos avulsos
+(`Order`).
+
+Exemplo:
+
+```text
+PATCH /admin/status/all-orders/6869ef6c3fbc2f6d0f4e6e6a?n=S202611061234
+```
+
+A operação não retorna corpo na resposta.
+
+```text
+204 No Content
+```
+
+Caso o pedido informado não exista, a API retorna:
+
+```text
+404 Not Found
+```
+
 [Voltar ao topo 🔝](#top)
 
 ---
@@ -3851,7 +3932,7 @@ Deploy
 - [x] Remover produto do cardápio
 - [x] Busca de pedidos avulsos (data atual e seguinte)
 - [x] Busca de pedidos de assinatura (data atual e seguinte)
-- [ ] Confirmação de entrega de pedidos
+- [x] Confirmação de entrega de pedidos
 - [ ] Responder mensagens + API Externa para envio de e-mail/WhatsApp
 
 #### Testes de Integração (Supertest)
