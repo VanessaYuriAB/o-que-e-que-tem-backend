@@ -138,7 +138,7 @@ describe('Get Orders By Today And Tomorrow Flow > GET "/admin/orders/:todayStrin
   });
 
   // 2
-  it('Deve retornar os dois pedidos (seed) de hoje + o de amanhã', async () => {
+  it('Deve retornar os dois pedidos (seed) de hoje + o de amanhã ordenados cronologicamente', async () => {
     // Seed de amanhã
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -182,6 +182,14 @@ describe('Get Orders By Today And Tomorrow Flow > GET "/admin/orders/:todayStrin
 
     expect(Array.isArray(res.body)).toBe(true);
     expect(res.body.length).toBe(3);
+
+    expect(new Date(res.body[0].createdAt).getTime()).toBeLessThanOrEqual(
+      new Date(res.body[1].createdAt).getTime(),
+    );
+
+    expect(new Date(res.body[1].createdAt).getTime()).toBeLessThanOrEqual(
+      new Date(res.body[2].createdAt).getTime(),
+    );
   });
 
   // ------------------------
