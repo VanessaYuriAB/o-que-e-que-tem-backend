@@ -392,6 +392,7 @@ carregando automaticamente o arquivo `.env` correspondente.
 | ------ | ---------------------------------------- | --------------------------------------- |
 | GET    | /admin/health                            | Validação de autorização administrativa |
 | POST   | /admin/menu                              | Cadastro de produto no cardápio         |
+| GET    | /admin/menu                              | Busca de todos os produtos cadastrados  |
 | DELETE | /admin/menu/:productId                   | Remoção de produto do cardápio          |
 | GET    | /admin/orders/:todayString               | Busca de pedidos avulsos por data       |
 | GET    | /admin/subscriptions/orders/:todayString | Busca de pedidos de assinatura por data |
@@ -558,6 +559,7 @@ fluxos:
 - Admin:
 
   - cadastro de novo produto (`POST /admin/menu`)
+  - recuperação de todos os produtos (`GET /admin/menu`)
   - remoção de produto (`DELETE /admin/menu/:productId`)
   - busca de pedidos avulsos (`GET /admin/orders/:todayString`)
   - busca de pedidos de assinatura
@@ -1155,6 +1157,23 @@ que validam:
 - validação dos valores permitidos por `enum`
 - integração entre Celebrate/Joi, `accessMiddleware`, `roleMiddleware`,
   `validateContentType`, controller e MongoDB
+
+O fluxo de recuperação de produtos administrativos (`GET /admin/menu`) possui
+testes de integração que validam:
+
+- recuperação de todos os produtos cadastrados
+- retorno de produtos sem estoque
+- retorno de produtos com prazo de validade expirado
+- retorno de coleção (`array`) contendo os documentos encontrados
+- retorno dos campos esperados dos produtos
+- retorno de coleção vazia quando não existem produtos cadastrados
+- validação de presença do cookie `accessToken`
+- validação de formato inválido do JWT
+- validação de `accessToken` expirado
+- validação de `accessToken` assinado com chave inválida
+- bloqueio de usuários sem papel administrativo (`403 Forbidden`)
+- integração entre Celebrate/Joi, `accessMiddleware`, `roleMiddleware`,
+  controller e MongoDB
 
 O fluxo de remoção de produto (`DELETE /admin/menu/:productId`) possui testes de
 integração que validam:
@@ -3265,6 +3284,56 @@ Os dados cadastrados incluem:
 A validação do payload é realizada através do Celebrate/Joi antes da criação do
 documento no MongoDB.
 
+#### Recuperação de produtos do cardápio
+
+Administradores podem consultar todos os produtos cadastrados através do
+endpoint:
+
+```text
+GET /admin/menu
+```
+
+O acesso é restrito a usuários autenticados com perfil administrativo (`admin`).
+
+Fluxo simplificado:
+
+```text
+GET /admin/menu
+↓
+Celebrate valida presença e formato do accessToken
+↓
+accessMiddleware executa
+↓
+jwt.verify() executa
+↓
+req.user recebe o payload autenticado
+↓
+roleMiddleware valida role = admin
+↓
+MongoDB recupera todos os produtos cadastrados
+↓
+Documentos são convertidos com lean()
+↓
+HTTP 200 OK
+```
+
+Diferentemente da rota pública:
+
+```text
+GET /menu
+```
+
+a consulta administrativa não aplica filtros de disponibilidade.
+
+Por esse motivo são retornados:
+
+- produtos com estoque zerado;
+- produtos com prazo de validade expirado;
+- produtos disponíveis para consumo.
+
+Essa funcionalidade é utilizada para gerenciamento administrativo do cardápio e
+controle de estoque.
+
 #### Remoção de produto
 
 Administradores podem remover produtos do cardápio através do endpoint:
@@ -3664,6 +3733,7 @@ Caso o pedido informado não exista, a API retorna:
 │     │     ├── admin/
 │     │     │     ├── confirmOrderStatus.test.js
 │     │     │     ├── deleteProduct.test.js
+│     │     │     ├── getAllProducts.test.js
 │     │     │     ├── getOrdersByTodayAndTomorrow.test.js
 │     │     │     ├── getSubscriptionOrdersByTodayAndTomorrow.test.js
 │     │     │     └── registerNewProduct.test.js
@@ -3959,6 +4029,7 @@ Deploy
 #### Admin
 
 - [x] Adicionar produto no cardápio
+- [x] Recuperar todos os produtos cadastrados no cardápio
 - [x] Remover produto do cardápio
 - [x] Busca de pedidos avulsos (data atual e seguinte)
 - [x] Busca de pedidos de assinatura (data atual e seguinte)
