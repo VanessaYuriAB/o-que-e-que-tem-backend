@@ -17,6 +17,12 @@ describe('Get Menu Flow > GET "/menu"', () => {
   // Cadastro de produtos
   // ----------------------
 
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+
   beforeEach(async () => {
     await ProductModel.insertMany([
       // verduras e legumes
@@ -25,7 +31,7 @@ describe('Get Menu Flow > GET "/menu"', () => {
         category: 'verduras-legumes',
         qtyAvailable: 0, // sem estoque
         partnerName: 'Mercado 3',
-        availableUntil: new Date('2026-12-31T23:59:59Z'),
+        availableUntil: tomorrow,
       },
 
       // carboidratos
@@ -34,7 +40,7 @@ describe('Get Menu Flow > GET "/menu"', () => {
         category: 'carboidratos',
         qtyAvailable: 20,
         partnerName: 'Mercado 3',
-        availableUntil: new Date('2020-01-01'), // vencido
+        availableUntil: yesterday, // vencido
       },
 
       // leguminosas e oleaginosas
@@ -43,7 +49,7 @@ describe('Get Menu Flow > GET "/menu"', () => {
         category: 'leguminosas-oleaginosas',
         qtyAvailable: 30,
         partnerName: 'Mercado 3',
-        availableUntil: new Date('2026-12-31T23:59:59Z'),
+        availableUntil: tomorrow,
       },
 
       // leites e derivados
@@ -52,7 +58,7 @@ describe('Get Menu Flow > GET "/menu"', () => {
         category: 'leites-derivados',
         qtyAvailable: 18,
         partnerName: 'Mercado 3',
-        availableUntil: new Date('2026-12-31T23:59:59Z'),
+        availableUntil: tomorrow,
       },
 
       // carnes, ovos e peixes
@@ -61,7 +67,7 @@ describe('Get Menu Flow > GET "/menu"', () => {
         category: 'carnes-ovos-peixes',
         qtyAvailable: 60,
         partnerName: 'Mercado 3',
-        availableUntil: new Date('2026-12-31T23:59:59Z'),
+        availableUntil: tomorrow,
       },
 
       // óleos e gorduras
@@ -70,7 +76,7 @@ describe('Get Menu Flow > GET "/menu"', () => {
         category: 'oleos-gorduras',
         qtyAvailable: 8,
         partnerName: 'Mercado 3',
-        availableUntil: new Date('2026-12-31T23:59:59Z'),
+        availableUntil: tomorrow,
       },
 
       // açucares e doces
@@ -79,7 +85,7 @@ describe('Get Menu Flow > GET "/menu"', () => {
         category: 'acucares-doces',
         qtyAvailable: 40,
         partnerName: 'Mercado 1',
-        availableUntil: new Date('2026-12-31T23:59:59Z'),
+        availableUntil: tomorrow,
       },
     ]);
   });
@@ -92,11 +98,11 @@ describe('Get Menu Flow > GET "/menu"', () => {
   it('Deve retornar 5 dos 7 produtos do cardápio, apenas os disponíveis e em prazo de validade', async () => {
     const res = await request.get('/menu').expect(200);
 
-    expect(res.body).toHaveProperty('itemsMenu');
-    expect(Array.isArray(res.body.itemsMenu)).toBe(true);
-    expect(res.body.itemsMenu).toHaveLength(5);
+    expect(res.body).toHaveProperty('validItems');
+    expect(Array.isArray(res.body.validItems)).toBe(true);
+    expect(res.body.validItems).toHaveLength(5);
 
-    const productNames = res.body.itemsMenu.map(
+    const productNames = res.body.validItems.map(
       (product) => product.productName,
     );
 
@@ -108,7 +114,7 @@ describe('Get Menu Flow > GET "/menu"', () => {
   it('Deve retornar produtos com os campos esperados', async () => {
     const res = await request.get('/menu').expect(200);
 
-    const [product] = res.body.itemsMenu;
+    const [product] = res.body.validItems;
 
     expect(product).toHaveProperty('_id');
     expect(product).toHaveProperty('productName');
@@ -127,6 +133,6 @@ describe('Get Menu Flow > GET "/menu"', () => {
 
     const res = await request.get('/menu').expect(200);
 
-    expect(res.body.itemsMenu).toEqual([]);
+    expect(res.body.validItems).toEqual([]);
   });
 });
