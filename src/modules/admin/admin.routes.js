@@ -13,6 +13,7 @@ import {
 import {
   confirmOrderStatus,
   deleteProduct,
+  getAllProducts,
   getOrdersByTodayAndTomorrow,
   getSubscriptionOrdersByTodayAndTomorrow,
   registerNewProduct,
@@ -84,6 +85,15 @@ router.post(
   validateContentType,
   celebrateForRegisterNewProduct,
   registerNewProduct,
+);
+
+// getAllProducts > '/admin/menu'
+router.get(
+  '/menu',
+  celebrateForAccessToken,
+  accessMiddleware,
+  roleMiddleware('admin'),
+  getAllProducts,
 );
 
 // deleteProduct > '/admin/menu/:productId'

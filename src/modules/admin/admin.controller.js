@@ -111,6 +111,14 @@ const registerNewProduct = async (req, res) => {
   return res.status(201).send(newProduct);
 };
 
+// getAllProducts > '/admin/menu'
+const getAllProducts = async (req, res) => {
+  const itemsMenu = await Product.find().lean();
+
+  // Envia dados conforme contrato do endpoint no frontend
+  return res.send({ itemsMenu });
+};
+
 // deleteProduct > '/admin/menu/:productId'
 const deleteProduct = async (req, res) => {
   const product = await Product.findByIdAndDelete(req.params.productId);
@@ -130,4 +138,5 @@ export {
   getOrdersByTodayAndTomorrow,
   getSubscriptionOrdersByTodayAndTomorrow,
   confirmOrderStatus,
+  getAllProducts,
 };
