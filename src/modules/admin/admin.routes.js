@@ -13,6 +13,7 @@ import {
 import {
   confirmOrderStatus,
   deleteProduct,
+  getMsgsToReply,
   getAllProducts,
   getOrdersByTodayAndTomorrow,
   getSubscriptionOrdersByTodayAndTomorrow,
@@ -74,8 +75,6 @@ router.patch(
   confirmOrderStatus,
 );
 
-// replyUserMessage > '/admin/messages'
-
 // registerNewProduct > '/admin/menu'
 router.post(
   '/menu',
@@ -105,5 +104,16 @@ router.delete(
   celebrateForDeleteProduct,
   deleteProduct,
 );
+
+// getMsgsToReply > '/admin/messages'
+router.get(
+  '/messages',
+  celebrateForAccessToken,
+  accessMiddleware,
+  roleMiddleware('admin'),
+  getMsgsToReply,
+);
+
+// replyUserMessage > '/admin/messages'
 
 export default router;

@@ -4,6 +4,7 @@ import errorsMessages from '../../shared/utils/errorsMessages.js';
 import Order from '../orders/order.model.js';
 import SubscriptionOrder from '../subscriptions/subscription-order.model.js';
 import BadRequestError from '../../shared/errors/BadRequestError.js';
+import Message from '../contact/message.model.js';
 
 // getOrdersByTodayAndTomorrow > '/admin/orders/:todayString'
 const getOrdersByTodayAndTomorrow = async (req, res) => {
@@ -96,8 +97,6 @@ const confirmOrderStatus = async (req, res) => {
   return res.sendStatus(204); // No Content
 };
 
-// replyUserMessage > '/admin/messages'
-
 // registerNewProduct > '/admin/menu'
 const registerNewProduct = async (req, res) => {
   const newProduct = await Product.create({
@@ -132,6 +131,19 @@ const deleteProduct = async (req, res) => {
   return res.status(204).end(); // No Content
 };
 
+// getMsgsToReply > '/admin/messages'
+const getMsgsToReply = async (req, res) => {
+  const sortedMsgs = await Message.find({
+    status: false,
+  })
+    .sort({ createdAt: 1 })
+    .lean();
+
+  return res.send(sortedMsgs);
+};
+
+// replyUserMessage > '/admin/messages'
+
 export {
   registerNewProduct,
   deleteProduct,
@@ -139,4 +151,5 @@ export {
   getSubscriptionOrdersByTodayAndTomorrow,
   confirmOrderStatus,
   getAllProducts,
+  getMsgsToReply,
 };
