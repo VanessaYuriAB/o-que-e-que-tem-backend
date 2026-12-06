@@ -397,6 +397,7 @@ carregando automaticamente o arquivo `.env` correspondente.
 | GET    | /admin/orders/:todayString               | Busca de pedidos avulsos por data       |
 | GET    | /admin/subscriptions/orders/:todayString | Busca de pedidos de assinatura por data |
 | PATCH  | /admin/status/all-orders/:orderId        | Confirma a entrega de pedidos           |
+| GET    | /admin/messages                          | Busca mensagens pendentes de resposta   |
 
 - ### Subscriptions
 
@@ -566,6 +567,7 @@ fluxos:
     (`GET /admin/subscriptions/orders/:todayString`)
   - confirmação de entrega de pedidos avulsos e de assinatura
     (`PATCH /admin/status/all-orders/:orderId`)
+  - busca de mensagens pendentes de resposta (`GET /admin/messages`)
 
 Além da infraestrutura, dos modelos e dos testes de integração de fluxos, a
 suíte contempla testes unitários:
@@ -1243,6 +1245,22 @@ validam:
 - validação do parâmetro de consulta `n`
 - bloqueio de parâmetros de consulta não permitidos
 - retorno de `404 Not Found` para pedido inexistente
+- integração entre Celebrate/Joi, `accessMiddleware`, `roleMiddleware`,
+  controller e MongoDB
+
+O fluxo de busca de mensagens pendentes de resposta (`GET /admin/messages`)
+possui testes de integração que validam:
+
+- recuperação apenas das mensagens não respondidas (`status: false`)
+- exclusão automática das mensagens já respondidas (`status: true`)
+- ordenação das mensagens por `createdAt` em ordem crescente
+- retorno de coleção (`array`) contendo os documentos encontrados
+- retorno de coleção vazia quando não existem mensagens pendentes
+- validação de presença do cookie `accessToken`
+- validação de formato inválido do JWT
+- validação de `accessToken` expirado
+- validação de `accessToken` assinado com chave inválida
+- bloqueio de usuários sem papel administrativo (`403 Forbidden`)
 - integração entre Celebrate/Joi, `accessMiddleware`, `roleMiddleware`,
   controller e MongoDB
 
@@ -3594,6 +3612,58 @@ Caso o pedido informado não exista, a API retorna:
 404 Not Found
 ```
 
+#### Busca de mensagens pendentes de resposta
+
+A aplicação disponibiliza um endpoint administrativo para recuperação das
+mensagens enviadas através do formulário de contato que ainda não receberam
+resposta.
+
+```text
+GET /admin/messages
+```
+
+O acesso é restrito a usuários autenticados com perfil administrativo (`admin`).
+
+Fluxo simplificado:
+
+```text
+GET /admin/messages
+↓
+Celebrate valida:
+  - presença e formato do accessToken
+↓
+accessMiddleware executa
+↓
+jwt.verify() executa
+↓
+req.user recebe o payload autenticado
+↓
+roleMiddleware valida role = admin
+↓
+MongoDB recupera apenas mensagens com:
+  status = false
+↓
+Mensagens são ordenadas por createdAt
+↓
+Resposta HTTP 200 OK
+```
+
+A consulta é realizada exclusivamente sobre mensagens pendentes, utilizando o
+campo `status` para identificar mensagens ainda não respondidas.
+
+Mensagens que já receberam retorno administrativo não são incluídas no
+resultado.
+
+Os documentos retornados são ordenados cronologicamente pelo campo `createdAt`,
+do mais antigo para o mais recente, permitindo que a equipe administrativa
+priorize o atendimento das solicitações mais antigas.
+
+Quando não existem mensagens pendentes de resposta, a API retorna `[]`.
+
+A ausência de mensagens pendentes não é tratada como erro, pois o recurso
+consultado representa uma coleção. Por esse motivo a API retorna `200 OK`
+juntamente com um array vazio.
+
 [Voltar ao topo 🔝](#top)
 
 ---
@@ -3734,6 +3804,7 @@ Caso o pedido informado não exista, a API retorna:
 │     │     │     ├── confirmOrderStatus.test.js
 │     │     │     ├── deleteProduct.test.js
 │     │     │     ├── getAllProducts.test.js
+│     │     │     ├── getMsgsToReply.test.js
 │     │     │     ├── getOrdersByTodayAndTomorrow.test.js
 │     │     │     ├── getSubscriptionOrdersByTodayAndTomorrow.test.js
 │     │     │     └── registerNewProduct.test.js
@@ -4034,6 +4105,7 @@ Deploy
 - [x] Busca de pedidos avulsos (data atual e seguinte)
 - [x] Busca de pedidos de assinatura (data atual e seguinte)
 - [x] Confirmação de entrega de pedidos
+- [x] Busca de mensagens não respondidas
 - [ ] Responder mensagens + API Externa para envio de e-mail/WhatsApp
 
 #### Testes de Integração (Supertest)
