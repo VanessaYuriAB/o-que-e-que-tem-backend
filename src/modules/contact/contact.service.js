@@ -1,8 +1,10 @@
 import sendEmail from '../../shared/services/email.service.js';
 import env from '../../config/env.js';
 import logger from '../../shared/logger/logger.js';
+import ExternalServiceError from '../../shared/errors/ExternalServiceError.js';
+import errorsMessages from '../../shared/utils/errorsMessages.js';
 
-const sendUserMsgNotificationToAdmin = async (msgData) => {
+const sendUserMsgNotificationToAdmin = async (msgPayload) => {
   try {
     const resultData = await sendEmail(
       env.ADMIN_EMAIL,
@@ -10,34 +12,37 @@ const sendUserMsgNotificationToAdmin = async (msgData) => {
       `
       <h2>Nova mensagem de usuário</h2>
 
-      <p><strong>Nome:</strong> ${msgData.userName}</p>
-      <p><strong>Email:</strong> ${msgData.email}</p>
-      <p><strong>WhatsApp:</strong> ${msgData.whatsapp}</p>
-      <p><strong>Método preferido:</strong> ${msgData.method}</p>
+      <p><strong>Nome:</strong> ${msgPayload.userName}</p>
+      <p><strong>Email:</strong> ${msgPayload.email}</p>
+      <p><strong>WhatsApp:</strong> ${msgPayload.whatsapp}</p>
+      <p><strong>Método preferido:</strong> ${msgPayload.method}</p>
 
       <hr>
 
-      <p>${msgData.message}</p>
+      <p>${msgPayload.message}</p>
     `,
     );
 
     logger.info('Notificação enviada ao admin (nova mensagem de usuário)', {
       emailId: resultData.id,
 
-      email: msgData.email,
-      userName: msgData.userName,
+      email: msgPayload.email,
+      userName: msgPayload.userName,
     });
   } catch (error) {
     logger.error({
       message:
         'Falha ao enviar notificação ao admin (nova mensagem de usuário)',
 
-      error: error.message,
+      resendError: error,
       stack: error.stack,
 
-      email: msgData.email,
-      userName: msgData.userName,
+      userInfos: { email: msgPayload.email, userName: msgPayload.userName },
     });
+
+    throw new ExternalServiceError(
+      `${errorsMessages.externalService} Não foi possível enviar a notificação (e-mail) de nova msg ao admin.`,
+    );
   }
 };
 

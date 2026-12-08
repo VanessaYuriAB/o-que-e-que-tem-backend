@@ -49,7 +49,7 @@ const sendReplyMsgNotificationToUser = async (msgData, responseData) => {
     });
 
     throw new ExternalServiceError(
-      `${errorsMessages.externalService} Não foi possível enviar a notificação (e-mail) ao usuário. Falha temporária de comunicação com o serviço. Tente novamente em instantes.`,
+      `${errorsMessages.externalService} Não foi possível enviar a notificação (e-mail) de resposta ao usuário.`,
     );
   }
 };

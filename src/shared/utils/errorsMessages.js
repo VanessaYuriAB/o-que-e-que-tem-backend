@@ -2,7 +2,8 @@ const errorsMessages = {
   badRequest: 'Requisição inválida.',
   config: 'Erro de configuração do ambiente.',
   conflict: 'Cadastro já existente.',
-  externalService: 'Gateway inválido.',
+  externalService:
+    'Gateway inválido. Falha temporária de comunicação com o serviço. Tente novamente em instantes.',
   forbidden: 'Não permitido.',
   notFound: 'Não localizado.',
   rateLimit: 'Limite de solicitações atingido.',

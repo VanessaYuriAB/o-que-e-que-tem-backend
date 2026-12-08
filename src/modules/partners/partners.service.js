@@ -1,8 +1,10 @@
 import sendEmail from '../../shared/services/email.service.js';
 import env from '../../config/env.js';
 import logger from '../../shared/logger/logger.js';
+import ExternalServiceError from '../../shared/errors/ExternalServiceError.js';
+import errorsMessages from '../../shared/utils/errorsMessages.js';
 
-const sendNewPartnerNotificationToAdmin = async (partnerData) => {
+const sendNewPartnerNotificationToAdmin = async (partnerPayload) => {
   try {
     const resultData = await sendEmail(
       env.ADMIN_EMAIL,
@@ -10,48 +12,54 @@ const sendNewPartnerNotificationToAdmin = async (partnerData) => {
       `
       <h2>Novo mercado parceiro</h2>
 
-      <p><strong>Nome:</strong> ${partnerData.userName}</p>
-      <p><strong>Email:</strong> ${partnerData.email}</p>
-      <p><strong>Telefone:</strong> ${partnerData.tel}</p>
+      <p><strong>Nome:</strong> ${partnerPayload.userName}</p>
+      <p><strong>Email:</strong> ${partnerPayload.email}</p>
+      <p><strong>Telefone:</strong> ${partnerPayload.tel}</p>
 
       <hr>
 
-      <p><strong>Método preferido:</strong> ${partnerData.contactMethod ?? 'Não informado'}</p>
+      <p><strong>Método preferido:</strong> ${partnerPayload.contactMethod ?? 'Não informado'}</p>
 
       <hr>
 
-      <p><strong>Razão Social:</strong> ${partnerData.companyName}</p>
-      <p><strong>CNPJ:</strong> ${partnerData.cnpj}</p>
+      <p><strong>Razão Social:</strong> ${partnerPayload.companyName}</p>
+      <p><strong>CNPJ:</strong> ${partnerPayload.cnpj}</p>
 
        <hr>
 
-      <p><strong>CEP:</strong> ${partnerData.cep}</p>
+      <p><strong>CEP:</strong> ${partnerPayload.cep}</p>
 
-      <p><strong>Endereço:</strong> ${partnerData.address ?? 'Não informado'}</p>
-      <p><strong>Nº:</strong> ${partnerData.numberAddress ?? 'Não informado'}</p>
-      <p><strong>Complemento:</strong> ${partnerData.complementAddress ?? 'Não informado'}</p>
-      <p><strong>Bairro:</strong> ${partnerData.district ?? 'Não informado'}</p>
+      <p><strong>Endereço:</strong> ${partnerPayload.address ?? 'Não informado'}</p>
+      <p><strong>Nº:</strong> ${partnerPayload.numberAddress ?? 'Não informado'}</p>
+      <p><strong>Complemento:</strong> ${partnerPayload.complementAddress ?? 'Não informado'}</p>
+      <p><strong>Bairro:</strong> ${partnerPayload.district ?? 'Não informado'}</p>
     `,
     );
 
     logger.info('Notificação enviada ao admin (novo mercado parceiro)', {
       emailId: resultData.id,
 
-      email: partnerData.email,
-      userName: partnerData.userName,
-      companyName: partnerData.companyName,
+      email: partnerPayload.email,
+      userName: partnerPayload.userName,
+      companyName: partnerPayload.companyName,
     });
   } catch (error) {
     logger.error({
       message: 'Falha ao enviar notificação ao admin (novo mercado parceiro)',
 
-      error: error.message,
+      resendError: error,
       stack: error.stack,
 
-      email: partnerData.email,
-      userName: partnerData.userName,
-      companyName: partnerData.companyName,
+      partnerInfos: {
+        email: partnerPayload.email,
+        userName: partnerPayload.userName,
+        companyName: partnerPayload.companyName,
+      },
     });
+
+    throw new ExternalServiceError(
+      `${errorsMessages.externalService} Não foi possível enviar a notificação (e-mail) de novo fornecedor ao admin.`,
+    );
   }
 };
 

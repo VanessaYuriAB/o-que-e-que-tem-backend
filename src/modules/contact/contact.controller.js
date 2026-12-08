@@ -13,17 +13,24 @@ const registerUserMsg = async (req, res) => {
     email: req.body.email,
   }).select('_id');
 
-  // Whilelist: princípio de defesa em profundidade
-  const msgData = await Message.create({
-    owner: userInDb?._id ?? null,
+  const msgPayload = {
     userName: req.body.userName,
     email: req.body.email,
     whatsapp: req.body.whatsapp,
     message: req.body.message,
     method: req.body.method,
-  });
+  };
 
-  await sendUserMsgNotificationToAdmin(msgData);
+  // Envia e-mail de notificação ao admin
+  // Se erro, service lança 'new ExternalServiceError' para errorHandler
+  await sendUserMsgNotificationToAdmin(msgPayload);
+
+  // Se sucesso no envio, arquiva mensagem
+  // Whilelist: princípio de defesa em profundidade
+  const msgData = await Message.create({
+    owner: userInDb?._id ?? null,
+    ...msgPayload,
+  });
 
   return res.status(201).send(msgData);
 };

@@ -11,8 +11,7 @@ const registerPartner = async (req, res) => {
     throw new ConflictError(`${errorsMessages.conflict} CNPJ duplicado.`);
   }
 
-  // Whilelist: princípio de defesa em profundidade
-  const partnerData = await Partner.create({
+  const partnerPayload = {
     userName: req.body.userName,
     email: req.body.email,
     tel: req.body.tel,
@@ -27,9 +26,14 @@ const registerPartner = async (req, res) => {
     numberAddress: req.body.numberAddress,
     complementAddress: req.body.complementAddress,
     district: req.body.district,
-  });
+  };
 
-  await sendNewPartnerNotificationToAdmin(partnerData);
+  // Envio de notificação por email ao admin
+  // Se erro, service lança 'new ExternalServiceError' para errorHandler
+  await sendNewPartnerNotificationToAdmin(partnerPayload);
+
+  // Whilelist: princípio de defesa em profundidade
+  const partnerData = await Partner.create({ ...partnerPayload });
 
   return res.status(201).send(partnerData);
 };
