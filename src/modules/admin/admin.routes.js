@@ -7,6 +7,7 @@ import {
   celebrateForConfirmOrderStatus,
   celebrateForDeleteProduct,
   celebrateForRegisterNewProduct,
+  celebrateForReplyMessage,
   celebrateForTodayAndTomorrowOrders,
   celebrateForTodayAndTomorrowSubscriptionOrders,
 } from './admin.validation.js';
@@ -18,6 +19,7 @@ import {
   getOrdersByTodayAndTomorrow,
   getSubscriptionOrdersByTodayAndTomorrow,
   registerNewProduct,
+  replyMessage,
 } from './admin.controller.js';
 import validateContentType from '../../shared/middlewares/validateContentType.js';
 
@@ -114,6 +116,15 @@ router.get(
   getMsgsToReply,
 );
 
-// replyUserMessage > '/admin/messages'
+// replyMessage > '/admin/messages/:msgId'
+router.post(
+  '/messages/:msgId',
+  celebrateForAccessToken,
+  accessMiddleware,
+  roleMiddleware('admin'),
+  validateContentType,
+  celebrateForReplyMessage,
+  replyMessage,
+);
 
 export default router;

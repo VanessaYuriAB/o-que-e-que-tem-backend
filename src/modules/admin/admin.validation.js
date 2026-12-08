@@ -32,8 +32,6 @@ const celebrateForConfirmOrderStatus = celebrate({
   }).unknown(false),
 });
 
-// replyUserMessage > '/admin/messages'
-
 // registerNewProduct > '/admin/menu'
 const celebrateForRegisterNewProduct = celebrate({
   body: Joi.object()
@@ -56,10 +54,25 @@ const celebrateForDeleteProduct = celebrate({
   }),
 });
 
+// replyMessage > '/admin/messages/:msgId'
+const celebrateForReplyMessage = celebrate({
+  body: Joi.object().keys({
+    response: Joi.string()
+      .pattern(/^[^<>]*$/)
+      .required(),
+    method: Joi.string().valid('whatsapp', 'email').required(),
+  }),
+
+  params: Joi.object({
+    msgId: Joi.string().hex().length(24).required(),
+  }),
+});
+
 export {
   celebrateForRegisterNewProduct,
   celebrateForDeleteProduct,
   celebrateForTodayAndTomorrowOrders,
   celebrateForTodayAndTomorrowSubscriptionOrders,
   celebrateForConfirmOrderStatus,
+  celebrateForReplyMessage,
 };

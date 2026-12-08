@@ -5,6 +5,7 @@ import Order from '../orders/order.model.js';
 import SubscriptionOrder from '../subscriptions/subscription-order.model.js';
 import BadRequestError from '../../shared/errors/BadRequestError.js';
 import Message from '../contact/message.model.js';
+import sendReplyMsgNotificationToUser from './admin.service.js';
 
 // getOrdersByTodayAndTomorrow > '/admin/orders/:todayString'
 const getOrdersByTodayAndTomorrow = async (req, res) => {
@@ -142,7 +143,34 @@ const getMsgsToReply = async (req, res) => {
   return res.send(sortedMsgs);
 };
 
-// replyUserMessage > '/admin/messages'
+// replyMessage > '/admin/messages/:msgId'
+const replyMessage = async (req, res) => {
+  const msg = await Message.findById(req.params.msgId).orFail(() => {
+    throw new NotFoundError(
+      `${errorsMessages.notFound} Erro ao responder mensagem: não existe mensagem com o id solicitado (Recurso não encontrado).`,
+    );
+  });
+
+  if (req.body.method === 'email') {
+    await sendReplyMsgNotificationToUser(msg, req.body.response);
+    // Se erro, service lança 'new ExternalServiceError' para errorHandler
+  } else if (req.body.method === 'whatsapp') {
+    // Enviar msg de resposta por WhatsApp
+  }
+
+  // Se sucesso no envio da notificação ao usuário
+  const fieldsToUpdate = {
+    status: true,
+    responseAt: new Date(),
+    response: req.body.response,
+  };
+
+  Object.assign(msg, fieldsToUpdate);
+
+  await msg.save();
+
+  return res.sendStatus(204); // No Content
+};
 
 export {
   registerNewProduct,
@@ -152,4 +180,5 @@ export {
   confirmOrderStatus,
   getAllProducts,
   getMsgsToReply,
+  replyMessage,
 };
