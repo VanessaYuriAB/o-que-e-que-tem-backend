@@ -38,7 +38,9 @@ app.options(/.*/, cors(corsOptions));
 
 // Depois do CORS
 
-// Backend REST, muitas diretivas não têm efeito prático porque a API não entrega páginas HTML; usando Helmet padrão, CSP configurado no frontend (React/Vite) - connectSrc é a diretiva mais útil (interface web servida pelo mesmo servidor)
+// API REST pura: como este servidor não entrega a interface web (página HTML), a CSP é definida pelo frontend (index/vercel) - connect-src é geralmente a diretiva mais relevante para controlar as origens permitidas para requisições da aplicação
+// O Helmet é mantido para os demais cabeçalhos de segurança (X-Content-Type-Options, Referrer-Policy, etc.)
+
 app.use(helmet());
 
 // -----------
