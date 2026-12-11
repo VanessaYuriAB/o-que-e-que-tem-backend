@@ -81,11 +81,13 @@ const loginUser = async (req, res) => {
 // refresh (user) > '/auth/me'
 // Recupera sessão existente e retorna usuário logado, sem 'password' que é bloqueado pelo schema
 const refreshUser = async (req, res) => {
-  const loggedUser = await User.findById(req.user._id).orFail(() => {
-    throw new NotFoundError(
-      `${errorsMessages.notFound} Cadastro de usuário inexistente.`,
-    );
-  });
+  const loggedUser = await User.findById(req.user._id)
+    .populate('subscriptionDetails')
+    .orFail(() => {
+      throw new NotFoundError(
+        `${errorsMessages.notFound} Cadastro de usuário inexistente.`,
+      );
+    });
 
   return res.send(loggedUser);
 };
