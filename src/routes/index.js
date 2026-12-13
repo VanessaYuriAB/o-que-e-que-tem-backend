@@ -7,6 +7,7 @@ import contactModule from '../modules/contact/contact.index.js';
 import partnersModule from '../modules/partners/partners.index.js';
 import ordersModule from '../modules/orders/orders.index.js';
 import recipesModule from '../modules/recipes/recipes.index.js';
+import weatherModule from '../modules/weather/weather.index.js';
 
 // Índice de roteamento da aplicação
 
@@ -20,6 +21,7 @@ const modules = [
   partnersModule,
   ordersModule,
   recipesModule,
+  weatherModule,
 ];
 
 export default modules;
