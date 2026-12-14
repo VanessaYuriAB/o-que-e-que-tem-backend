@@ -28,9 +28,10 @@ const request = supertest(app);
 // requisição HTTP > validateContentType > celebrateForRegisterUserMsg > registerUserMsg > Service (com email.service mockado)
 
 describe('Register User Msg Flow > POST "/messages"', () => {
-  // Limpeza do mock (acúmulo de chamadas, para testes de sucesso)
+  // Limpeza do mock (acúmulo de chamadas + implementação, para testes de sucesso)
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.clearAllMocks(); // zera histórico de chamadas
+    jest.resetAllMocks(); // remove a implementação mockada
   });
 
   // --------
@@ -51,6 +52,11 @@ describe('Register User Msg Flow > POST "/messages"', () => {
 
   // 1
   it('Cadastro de mensagem bem sucedido (usuário já cadastrado) + persistência + acionamento do serviço de notificação', async () => {
+    // Jest mock de sucesso
+    sendEmail.mockResolvedValue({
+      id: 'abc123',
+    });
+
     // Seed (cadastro de usuário)
     await request.post('/auth/register').send({
       userName: 'Vanessa Yuri A. Brito',
@@ -138,6 +144,11 @@ describe('Register User Msg Flow > POST "/messages"', () => {
 
   // 2
   it('Cadastro de mensagem bem sucedido (usuário não cadastrado) + persistência + acionamento do serviço de notificação', async () => {
+    // Jest mock de sucesso
+    sendEmail.mockResolvedValue({
+      id: 'abc123',
+    });
+
     // Mensagem
     const res = await request.post('/messages').send(messagePayload);
 

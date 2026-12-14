@@ -27,6 +27,12 @@ const request = supertest(app);
 // requisição HTTP > validateContentType > celebrateForRegisterPartner > registerPartner > DB > Service (com email.service mockado)
 
 describe('Register Partner Flow > POST "/partners"', () => {
+  // Limpeza do mock (acúmulo de chamadas + implementação)
+  beforeEach(() => {
+    jest.clearAllMocks(); // zera histórico de chamadas
+    jest.resetAllMocks(); // remove a implementação mockada
+  });
+
   // --------
   // Payload
   // --------
@@ -53,6 +59,11 @@ describe('Register Partner Flow > POST "/partners"', () => {
 
   // 1
   it('Cadastro de parceria bem sucedido (com campos de endereço) + persistência + acionamento do serviço de notificação', async () => {
+    // Jest mock de sucesso
+    sendEmail.mockResolvedValue({
+      id: 'abc123',
+    });
+
     // Cadastro
     const res = await request.post('/partners').send(partnerPayload);
 
@@ -118,6 +129,11 @@ describe('Register Partner Flow > POST "/partners"', () => {
 
   // 2
   it('Cadastro de parceria bem sucedido (campos de endereço vazios) + persistência + acionamento do serviço de notificação', async () => {
+    // Jest mock de sucesso
+    sendEmail.mockResolvedValue({
+      id: 'abc123',
+    });
+
     // Cadastro
     const res = await request.post('/partners').send({
       ...partnerPayload,
@@ -152,7 +168,7 @@ describe('Register Partner Flow > POST "/partners"', () => {
     });
 
     // Notificação
-    expect(sendEmail).toHaveBeenCalledTimes(2); // acumuilativo, contagem a partir do teste de sucesso com endereço
+    expect(sendEmail).toHaveBeenCalledTimes(1);
 
     expect(sendEmail).toHaveBeenCalledWith(
       expect.any(String), // emailTo
@@ -661,6 +677,11 @@ describe('Register Partner Flow > POST "/partners"', () => {
 
   // 29
   it('cnpj duplicado', async () => {
+    // Jest mock de sucesso
+    sendEmail.mockResolvedValue({
+      id: 'abc123',
+    });
+
     // Cria seed (201)
     const res = await request.post('/partners').send(partnerPayload);
 

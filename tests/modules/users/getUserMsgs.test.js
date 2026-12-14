@@ -11,6 +11,9 @@ jest.unstable_mockModule(
   }),
 );
 
+const { default: sendEmail } =
+  await import('../../../src/shared/services/email.service.js');
+
 // Express test service
 const { default: app } = await import('../../../src/app.js');
 
@@ -58,6 +61,11 @@ describe('Get User Messages Flow > GET "/users/:userId/messages"', () => {
 
     userId = refresh.body._id;
 
+    // Jest mock de sucesso
+    sendEmail.mockResolvedValue({
+      id: 'abc123',
+    });
+
     await request.post('/messages').send({
       userName: 'Vanessa Yuri A. Brito',
       email: 'emaildavanessayuri@gmail.com',
@@ -65,6 +73,11 @@ describe('Get User Messages Flow > GET "/users/:userId/messages"', () => {
       message: 'Olá! Fazendo teste para busca de mensagens de usuário.',
       method: 'whatsapp',
     });
+  });
+
+  // Limpeza do mock
+  afterEach(() => {
+    jest.resetAllMocks(); // remove a implementação mockada
   });
 
   // --------

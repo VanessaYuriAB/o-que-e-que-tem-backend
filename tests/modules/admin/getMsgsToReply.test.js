@@ -11,6 +11,9 @@ jest.unstable_mockModule(
   }),
 );
 
+const { default: sendEmail } =
+  await import('../../../src/shared/services/email.service.js');
+
 // Express test service
 const { default: app } = await import('../../../src/app.js');
 
@@ -70,6 +73,12 @@ describe('Get Msgs To Reply Flow > GET "/admin/messages"', () => {
     // -----
     // MSGS
     // -----
+
+    // Jest mock de sucesso
+    sendEmail.mockResolvedValue({
+      id: 'abc123',
+    });
+
     await request.post('/messages').send({
       userName: 'Nome do usuário1',
       email: 'usuario1@email.com',
@@ -96,6 +105,11 @@ describe('Get Msgs To Reply Flow > GET "/admin/messages"', () => {
       responseAt: yesterday,
       response: 'Esta não deve aparecer no resultado do GET.',
     });
+  });
+
+  // Limpeza do mock
+  afterEach(() => {
+    jest.resetAllMocks(); // remove a implementação mockada
   });
 
   // -------
