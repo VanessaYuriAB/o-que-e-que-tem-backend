@@ -21,6 +21,9 @@ const { default: logger } =
 const { default: sendNewPartnerNotificationToAdmin } =
   await import('../../../src/modules/partners/partners.service.js');
 
+// Utils
+import ExternalServiceError from '../../../src/shared/errors/ExternalServiceError.js';
+
 // Testes unitários > sendNewPartnerNotificationToAdmin() com sendEmail mockado e logger mockado
 // sendNewPartnerNotificationToAdmin() > monta o e-mail corretamente > chama sendEmail() > trata falhas > loga erro quando necessário
 
@@ -29,6 +32,10 @@ describe('sendNewPartnerNotificationToAdmin', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
+
+  // --------
+  // Payload
+  // --------
 
   const newPartnerPayload = {
     userName: 'Vanessa',
@@ -80,16 +87,21 @@ describe('sendNewPartnerNotificationToAdmin', () => {
   it('Deve registrar erro quando sendEmail falhar', async () => {
     sendEmail.mockRejectedValue(new Error('Erro Resend'));
 
-    await sendNewPartnerNotificationToAdmin(newPartnerPayload);
+    await expect(
+      sendNewPartnerNotificationToAdmin(newPartnerPayload),
+    ).rejects.toBeInstanceOf(ExternalServiceError);
 
     expect(logger.error).toHaveBeenCalledTimes(1);
 
     expect(logger.error).toHaveBeenCalledWith(
       expect.objectContaining({
         message: 'Falha ao enviar notificação ao admin (novo mercado parceiro)',
-        email: newPartnerPayload.email,
-        userName: newPartnerPayload.userName,
-        companyName: newPartnerPayload.companyName,
+
+        partnerInfos: {
+          email: newPartnerPayload.email,
+          userName: newPartnerPayload.userName,
+          companyName: newPartnerPayload.companyName,
+        },
       }),
     );
 

@@ -21,6 +21,9 @@ const { default: logger } =
 const { default: sendUserMsgNotificationToAdmin } =
   await import('../../../src/modules/contact/contact.service.js');
 
+// Utils
+import ExternalServiceError from '../../../src/shared/errors/ExternalServiceError.js';
+
 // Testes unitários > sendUserMsgNotificationToAdmin() com sendEmail mockado e logger mockado
 // sendUserMsgNotificationToAdmin() > monta o e-mail corretamente > chama sendEmail() > trata falhas > loga erro quando necessário
 
@@ -52,14 +55,30 @@ describe('sendUserMsgNotificationToAdmin', () => {
   it('Deve registrar erro quando sendEmail falhar', async () => {
     sendEmail.mockRejectedValue(new Error('Erro Resend'));
 
-    await sendUserMsgNotificationToAdmin({
-      userName: 'Vanessa',
-      email: 'email@teste.com',
-      whatsapp: '(11) 98765-4321',
-      message: 'Olá',
-      method: 'email',
-    });
+    await expect(
+      sendUserMsgNotificationToAdmin({
+        userName: 'Vanessa',
+        email: 'email@teste.com',
+        whatsapp: '(11) 98765-4321',
+        message: 'Olá',
+        method: 'email',
+      }),
+    ).rejects.toBeInstanceOf(ExternalServiceError);
 
     expect(logger.error).toHaveBeenCalledTimes(1);
+
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message:
+          'Falha ao enviar notificação ao admin (nova mensagem de usuário)',
+
+        userInfos: {
+          email: 'email@teste.com',
+          userName: 'Vanessa',
+        },
+      }),
+    );
+
+    expect(logger.info).not.toHaveBeenCalled();
   });
 });
